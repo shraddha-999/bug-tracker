@@ -1,0 +1,1 @@
+Add a background worker that checks open bugs every 30 seconds. If a bug has a High priority and stays in the Todo column for more than 60 seconds, the backend must automatically change its priority to CRITICAL and prepend [SLA BREACH] to the title. The frontend UI must render CRITICAL cards with a flashing red border.

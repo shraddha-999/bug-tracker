@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
 import { useBugs } from '../hooks/useBugs';
 import BugForm from './BugForm';
-import { Bug, Trash2, AlertCircle, RefreshCw } from 'lucide-react';
+import BugDetailModal from './BugDetailModal';
+import LogsModal from './LogsModal';
+import { Bug, Trash2, AlertCircle, RefreshCw, FileText } from 'lucide-react';
 
 export default function Dashboard() {
-  const { bugs, loading, error, addBug, deleteBug, refresh } = useBugs();
+  const { bugs, loading, error, addBug, updateBug, deleteBug, refresh } = useBugs();
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isLogsOpen, setIsLogsOpen] = useState(false);
+  const [selectedBug, setSelectedBug] = useState(null);
   const [priorityFilter, setPriorityFilter] = useState('All');
 
   const filteredBugs = priorityFilter === 'All' 
@@ -23,7 +27,7 @@ export default function Dashboard() {
             Agentic Bug Tracker
           </h1>
         </div>
-        <div className="flex gap-4">
+        <div className="flex gap-4 items-center">
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
@@ -33,7 +37,15 @@ export default function Dashboard() {
             <option value="Low">Low</option>
             <option value="Medium">Medium</option>
             <option value="High">High</option>
+            <option value="CRITICAL">CRITICAL</option>
           </select>
+          <button 
+            onClick={() => setIsLogsOpen(true)}
+            className="p-2 text-slate-400 hover:text-slate-200 transition-colors flex items-center gap-2"
+            title="View Logs"
+          >
+            <FileText className="w-5 h-5" />
+          </button>
           <button 
             onClick={refresh}
             className="p-2 text-slate-400 hover:text-slate-200 transition-colors"
@@ -70,17 +82,20 @@ export default function Dashboard() {
               {filteredBugs.filter(b => b.status === status).map(bug => (
                 <div 
                   key={bug.id} 
-                  className="bg-slate-800 p-4 rounded-lg border border-slate-700 hover:border-slate-600 transition-colors group relative overflow-hidden"
+                  onClick={() => setSelectedBug(bug)}
+                  className={`bg-slate-800 p-4 rounded-lg border cursor-pointer transition-colors group relative overflow-hidden ${
+                    bug.priority === 'CRITICAL' ? 'border-red-500 animate-pulse' : 'border-slate-700 hover:border-slate-500'
+                  }`}
                 >
-                  {bug.title.includes('[ESCALATED]') && (
+                  {bug.priority === 'CRITICAL' && (
                     <div className="absolute top-0 left-0 w-1 h-full bg-red-500"></div>
                   )}
                   <div className="flex justify-between items-start mb-2 gap-2">
-                    <h3 className={`font-medium leading-snug ${bug.title.includes('[ESCALATED]') ? 'text-red-400' : 'text-slate-200'}`}>
+                    <h3 className={`font-medium leading-snug ${bug.priority === 'CRITICAL' ? 'text-red-400' : 'text-slate-200'}`}>
                       {bug.title}
                     </h3>
                     <button 
-                      onClick={() => deleteBug(bug.id)}
+                      onClick={(e) => { e.stopPropagation(); deleteBug(bug.id); }}
                       className="text-slate-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all flex-shrink-0"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -88,7 +103,8 @@ export default function Dashboard() {
                   </div>
                   <div className="flex justify-between items-center mt-4">
                     <span className={`text-xs px-2.5 py-1 rounded border ${
-                      bug.priority === 'High' ? 'bg-red-500/10 border-red-500/20 text-red-400' :
+                      bug.priority === 'CRITICAL' ? 'bg-red-900/40 border-red-500 text-red-400 font-bold' :
+                      bug.priority === 'High' ? 'bg-orange-500/10 border-orange-500/20 text-orange-400' :
                       bug.priority === 'Medium' ? 'bg-amber-500/10 border-amber-500/20 text-amber-400' :
                       'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
                     }`}>
@@ -112,6 +128,18 @@ export default function Dashboard() {
 
       {isFormOpen && (
         <BugForm onClose={() => setIsFormOpen(false)} onSubmit={addBug} />
+      )}
+      
+      {isLogsOpen && (
+        <LogsModal onClose={() => setIsLogsOpen(false)} />
+      )}
+      
+      {selectedBug && (
+        <BugDetailModal 
+          bug={selectedBug} 
+          onClose={() => setSelectedBug(null)} 
+          onUpdate={updateBug} 
+        />
       )}
     </div>
   );

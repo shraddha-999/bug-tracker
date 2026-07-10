@@ -1,0 +1,1 @@
+Every time a bug is created, updated, or deleted, the backend must asynchronously append a timestamped markdown row to a local file named ACTIVITY_LOG.md (e.g., | 2026-07-10 12:00:00 | CREATED | Bug #102: Auth Failure |). Create a simple 'Logs' view modal in the frontend that reads and displays this raw markdown text.

@@ -1,0 +1,1 @@
+Track how long a bug stays in each Kanban column. When a bug's status changes, record the timestamp. When viewing a ticket's detail modal, display a small metrics section showing: 'Time in Todo: X seconds', 'Time in Progress: Y seconds'.

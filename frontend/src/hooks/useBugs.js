@@ -43,6 +43,21 @@ export function useBugs() {
     }
   };
 
+  const updateBug = async (id, updates) => {
+    try {
+      const res = await fetch(`${API_URL}/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updates),
+      });
+      if (!res.ok) throw new Error('Failed to update bug');
+      const updatedBug = await res.json();
+      setBugs((prev) => prev.map((b) => (b.id === id ? updatedBug : b)));
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
   const deleteBug = async (id) => {
     try {
       const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
@@ -53,5 +68,5 @@ export function useBugs() {
     }
   };
 
-  return { bugs, loading, error, addBug, deleteBug, refresh: fetchBugs };
+  return { bugs, loading, error, addBug, updateBug, deleteBug, refresh: fetchBugs };
 }
