@@ -1,0 +1,103 @@
+import React, { useState } from 'react';
+import { useBugs } from '../hooks/useBugs';
+import BugForm from './BugForm';
+import { Bug, Trash2, AlertCircle, RefreshCw } from 'lucide-react';
+
+export default function Dashboard() {
+  const { bugs, loading, error, addBug, deleteBug, refresh } = useBugs();
+  const [isFormOpen, setIsFormOpen] = useState(false);
+
+  return (
+    <div className="max-w-5xl mx-auto p-6">
+      <header className="flex justify-between items-center mb-10 pb-6 border-b border-slate-800">
+        <div className="flex items-center gap-3">
+          <div className="p-3 bg-indigo-500/10 rounded-xl">
+            <Bug className="w-8 h-8 text-indigo-400" />
+          </div>
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">
+            Agentic Bug Tracker
+          </h1>
+        </div>
+        <div className="flex gap-4">
+          <button 
+            onClick={refresh}
+            className="p-2 text-slate-400 hover:text-slate-200 transition-colors"
+            title="Refresh"
+          >
+            <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+          <button 
+            onClick={() => setIsFormOpen(true)}
+            className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-lg transition-all shadow-lg shadow-indigo-500/20 active:scale-95"
+          >
+            New Bug
+          </button>
+        </div>
+      </header>
+
+      {error && (
+        <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-lg flex items-center gap-3 text-red-400">
+          <AlertCircle className="w-5 h-5 flex-shrink-0" />
+          <p>{error}</p>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {['Open', 'In Progress', 'Closed'].map((status) => (
+          <div key={status} className="bg-slate-800/50 rounded-xl p-5 border border-slate-700/50">
+            <h2 className="text-lg font-semibold mb-4 text-slate-300 flex items-center justify-between">
+              {status}
+              <span className="text-xs py-1 px-2.5 bg-slate-700 rounded-full text-slate-400">
+                {bugs.filter(b => b.status === status).length}
+              </span>
+            </h2>
+            <div className="flex flex-col gap-3">
+              {bugs.filter(b => b.status === status).map(bug => (
+                <div 
+                  key={bug.id} 
+                  className="bg-slate-800 p-4 rounded-lg border border-slate-700 hover:border-slate-600 transition-colors group relative overflow-hidden"
+                >
+                  {bug.title.includes('[ESCALATED]') && (
+                    <div className="absolute top-0 left-0 w-1 h-full bg-red-500"></div>
+                  )}
+                  <div className="flex justify-between items-start mb-2 gap-2">
+                    <h3 className={`font-medium leading-snug ${bug.title.includes('[ESCALATED]') ? 'text-red-400' : 'text-slate-200'}`}>
+                      {bug.title}
+                    </h3>
+                    <button 
+                      onClick={() => deleteBug(bug.id)}
+                      className="text-slate-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all flex-shrink-0"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="flex justify-between items-center mt-4">
+                    <span className={`text-xs px-2.5 py-1 rounded border ${
+                      bug.priority === 'High' ? 'bg-red-500/10 border-red-500/20 text-red-400' :
+                      bug.priority === 'Medium' ? 'bg-amber-500/10 border-amber-500/20 text-amber-400' :
+                      'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
+                    }`}>
+                      {bug.priority}
+                    </span>
+                    <span className="text-xs text-slate-500">
+                      {new Date(bug.createdAt).toLocaleDateString()}
+                    </span>
+                  </div>
+                </div>
+              ))}
+              {bugs.filter(b => b.status === status).length === 0 && (
+                <div className="text-center p-6 text-slate-500 text-sm border border-dashed border-slate-700 rounded-lg">
+                  No bugs
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {isFormOpen && (
+        <BugForm onClose={() => setIsFormOpen(false)} onSubmit={addBug} />
+      )}
+    </div>
+  );
+}
