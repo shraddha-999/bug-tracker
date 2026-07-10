@@ -48,7 +48,7 @@ async function runTests() {
     console.log('\nTEST 3: GET /bugs (Verify Creation)');
     res = await request(API_URL, { method: 'GET' });
     console.log('Response:', res.statusCode, res.data.length, 'bugs');
-    if (res.data.length === 0) throw new Error('Bug not found in GET response');
+    if (!res.data.find(b => b.id === bugId)) throw new Error('Bug not found in GET response');
 
     // 4. DELETE /bugs/:id
     console.log('\nTEST 4: DELETE /bugs/:id');
@@ -60,7 +60,7 @@ async function runTests() {
     console.log('\nTEST 5: GET /bugs (Verify Deletion)');
     res = await request(API_URL, { method: 'GET' });
     console.log('Response:', res.statusCode, res.data.length, 'bugs');
-    if (res.data.length !== 0) throw new Error('Bug was not deleted');
+    if (res.data.find(b => b.id === bugId)) throw new Error('Bug was not deleted');
 
     console.log('\n✅ All Tests Passed successfully!');
   } catch (err) {
