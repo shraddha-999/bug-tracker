@@ -2,10 +2,15 @@ import { useState, useEffect, useCallback } from 'react';
 
 const API_URL = 'http://localhost:3001/bugs';
 
-export function useBugs() {
+export function useBugs(userId) {
   const [bugs, setBugs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const authHeaders = useCallback(
+    () => ({ 'Content-Type': 'application/json', 'x-user-id': userId || '' }),
+    [userId]
+  );
 
   const fetchBugs = useCallback(async () => {
     try {
@@ -28,14 +33,21 @@ export function useBugs() {
     return () => clearInterval(intervalId);
   }, [fetchBugs]);
 
+  const handleResponse = async (res, fallbackMessage) => {
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.error || fallbackMessage);
+    }
+  };
+
   const addBug = async (bug) => {
     try {
       const res = await fetch(API_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify(bug),
       });
-      if (!res.ok) throw new Error('Failed to create bug');
+      await handleResponse(res, 'Failed to create bug');
       const newBug = await res.json();
       setBugs((prev) => [...prev, newBug]);
     } catch (err) {
@@ -47,26 +59,45 @@ export function useBugs() {
     try {
       const res = await fetch(`${API_URL}/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify(updates),
       });
-      if (!res.ok) throw new Error('Failed to update bug');
+      await handleResponse(res, 'Failed to update bug');
       const updatedBug = await res.json();
       setBugs((prev) => prev.map((b) => (b.id === id ? updatedBug : b)));
+      return updatedBug;
     } catch (err) {
       setError(err.message);
+      return null;
     }
   };
 
   const deleteBug = async (id) => {
     try {
-      const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error('Failed to delete bug');
+      const res = await fetch(`${API_URL}/${id}`, {
+        method: 'DELETE',
+        headers: authHeaders(),
+      });
+      await handleResponse(res, 'Failed to delete bug');
       setBugs((prev) => prev.filter((b) => b.id !== id));
     } catch (err) {
       setError(err.message);
     }
   };
 
-  return { bugs, loading, error, addBug, updateBug, deleteBug, refresh: fetchBugs };
+  const addComment = async (id, text) => {
+    try {
+      const res = await fetch(`${API_URL}/${id}/comments`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ text }),
+      });
+      await handleResponse(res, 'Failed to add comment');
+      await fetchBugs();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  return { bugs, loading, error, addBug, updateBug, deleteBug, addComment, refresh: fetchBugs };
 }
