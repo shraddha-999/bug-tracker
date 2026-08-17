@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: shraddha-bug-tracker-api
+    env: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node server.js
+
+  - type: web
+    name: shraddha-bug-tracker
+    env: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://shraddha-bug-tracker-api.onrender.com

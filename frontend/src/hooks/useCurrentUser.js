@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 
-const USERS_URL = 'http://localhost:3001/users';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
+const USERS_URL = `${API_BASE}/users`;
 const STORAGE_KEY = 'bug-tracker-current-user';
 
 export function useCurrentUser() {

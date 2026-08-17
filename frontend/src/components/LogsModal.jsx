@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { X, RefreshCw } from 'lucide-react';
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
+
 export default function LogsModal({ onClose }) {
   const [logs, setLogs] = useState('');
   const [loading, setLoading] = useState(true);
@@ -8,7 +10,7 @@ export default function LogsModal({ onClose }) {
   const fetchLogs = async () => {
     try {
       setLoading(true);
-      const res = await fetch('http://localhost:3001/logs');
+      const res = await fetch(`${API_BASE}/logs`);
       const text = await res.text();
       setLogs(text);
     } catch (err) {

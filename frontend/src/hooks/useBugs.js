@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 
-const API_URL = 'http://localhost:3001/bugs';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
+const API_URL = `${API_BASE}/bugs`;
 
 export function useBugs(userId) {
   const [bugs, setBugs] = useState([]);
